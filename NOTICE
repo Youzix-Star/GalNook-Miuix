@@ -34,6 +34,11 @@ released under the GNU General Public License v3.0. See LICENSE.
 This project uses Miuix (https://github.com/compose-miuix-ui/miuix),
 Copyright the compose-miuix-ui contributors, licensed under Apache-2.0.
 
+The home page layout, glass chrome structure and several interaction/animation patterns
+are adapted from Melox (https://github.com/Inefy-03/Melox),
+Copyright (C) 2026 Inefy-03, licensed under GPL-3.0.
+Melox itself is licensed GPLv3, which is compatible with this project's license.
+
 GalNook-Miuix is not affiliated with, endorsed by, or sponsored by the
 upstream GalNook authors or Xiaomi. All game metadata belongs to its
 respective rights holders.
