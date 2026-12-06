@@ -152,6 +152,9 @@ dependencies {
     implementation(libs.androidx.security.crypto)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.documentfile)
+    // Predictive-back event plumbing used by miuix-nav's host wiring.
+    implementation(libs.androidx.navigationevent)
+    implementation(libs.androidx.navigationevent.compose)
 
     testImplementation(libs.junit)
 }
