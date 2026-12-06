@@ -39,10 +39,15 @@ fun GalNavHost(
     val hasPrevious = backStack.size > 1
     val parentOwner = LocalNavigationEventDispatcherOwner.current
     val pageOwner = remember(parentOwner) {
+        val parentDispatcher = parentOwner?.navigationEventDispatcher
+        val dispatcher = if (parentDispatcher != null) {
+            NavigationEventDispatcher(parentDispatcher)
+        } else {
+            NavigationEventDispatcher()
+        }
+        dispatcher.isEnabled = false
         object : NavigationEventDispatcherOwner {
-            override val navigationEventDispatcher = NavigationEventDispatcher(
-                parentOwner?.navigationEventDispatcher,
-            ).also { it.isEnabled = false }
+            override val navigationEventDispatcher = dispatcher
         }
     }
     val dispatcher = pageOwner.navigationEventDispatcher

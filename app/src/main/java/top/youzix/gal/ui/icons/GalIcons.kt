@@ -3,7 +3,6 @@ package top.youzix.gal.ui.icons
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Back
-import top.yukonga.miuix.kmp.icon.symbol.Check
 import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
 import top.yukonga.miuix.kmp.icon.symbol.Clear
@@ -105,9 +104,9 @@ object GalIcons {
 
     /** Miuix text-field/navigation-bar APIs take an ImageVector. */
     object Vectors {
-        val home: ImageVector by lazy { home.toImageVector() }
-        val search: ImageVector by lazy { search.toImageVector() }
-        val routes: ImageVector by lazy { routes.toImageVector() }
-        val profile: ImageVector by lazy { profile.toImageVector() }
+        val home: ImageVector by lazy { GalIcons.home.toImageVector() }
+        val search: ImageVector by lazy { GalIcons.search.toImageVector() }
+        val routes: ImageVector by lazy { GalIcons.routes.toImageVector() }
+        val profile: ImageVector by lazy { GalIcons.profile.toImageVector() }
     }
 }

@@ -17,5 +17,5 @@ val GalPalettes: List<GalPalette> = listOf(
     GalPalette("暖咖", 0xFFC08A5B, "复古"),
 )
 
-fun GalPalettes.seedColorOr(index: Int): Color =
-    Color(getOrElse(index) { first() }.seed)
+fun galPaletteSeed(index: Int): Color =
+    Color(GalPalettes.getOrElse(index) { GalPalettes.first() }.seed)

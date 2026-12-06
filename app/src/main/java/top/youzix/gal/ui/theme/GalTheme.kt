@@ -43,7 +43,7 @@ fun GalNookTheme(
 ) {
     val dark = galDarkTheme(darkMode)
     val useDynamic = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val seed = GalPalettes.seedColorOr(paletteIndex)
+    val seed = galPaletteSeed(paletteIndex)
 
     val mode = when {
         useDynamic && dark -> ColorSchemeMode.MonetDark
