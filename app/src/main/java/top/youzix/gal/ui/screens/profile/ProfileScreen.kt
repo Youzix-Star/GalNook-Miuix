@@ -50,6 +50,7 @@ import top.youzix.gal.core.primaryRating
 import top.youzix.gal.data.SupabaseAuth
 import top.youzix.gal.ui.GalViewModel
 import top.youzix.gal.ui.components.GalCoverImage
+import top.youzix.gal.ui.components.GalGlassTopAppBar
 import top.youzix.gal.ui.components.GalIcon
 import top.youzix.gal.ui.icons.GalIcons
 import top.yukonga.miuix.kmp.basic.Card
@@ -111,7 +112,7 @@ fun ProfileScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            GalGlassTopAppBar(
                 title = "我的",
                 actions = {
                     IconButton(onClick = onOpenSettings) {

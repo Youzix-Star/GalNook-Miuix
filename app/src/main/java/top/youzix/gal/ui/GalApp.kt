@@ -65,7 +65,6 @@ import top.youzix.gal.ui.navigation.GalNavHost
 import top.youzix.gal.ui.navigation.GalRoute
 import top.youzix.gal.ui.navigation.GalTabs
 import top.youzix.gal.ui.navigation.GalTopLevelRoutes
-import top.youzix.gal.ui.screens.GalPlaceholderScreen
 import top.youzix.gal.data.PanResolver
 import top.youzix.gal.ui.screens.browser.BrowserScreen
 import top.youzix.gal.ui.screens.detail.DetailScreen

@@ -47,6 +47,7 @@ import top.youzix.gal.core.Tag
 import top.youzix.gal.ui.GalViewModel
 import top.youzix.gal.ui.WorksFilter
 import top.youzix.gal.ui.components.GalChip
+import top.youzix.gal.ui.components.GalGlassTopAppBar
 import top.youzix.gal.ui.components.GalEmptyState
 import top.youzix.gal.ui.components.GalErrorDialog
 import top.youzix.gal.ui.components.GalIcon
@@ -157,7 +158,7 @@ fun WorksScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = "作品", scrollBehavior = scrollBehavior)
+            GalGlassTopAppBar(title = "作品", scrollBehavior = scrollBehavior)
         },
     ) { padding ->
         Column(

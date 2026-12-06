@@ -42,6 +42,12 @@ GalNook 是一个 Galgame 信息索引与个人记录 App（作品/会社/标签
 `GALNOOK_SUPABASE_URL`、`GALNOOK_SUPABASE_KEY`、`GALNOOK_WORKER_URL`、`GALNOOK_VNDB_URL`、`GALNOOK_CNGAL_URL`、`GALNOOK_YMGAL_URL`
 （也支持本地 `local.properties` 的 `galnook.*` 键。）
 
+## 已重写页面
+
+首页、作品、标签作品、作品详情（概览/画廊/角色/关联/攻略 + 下载/测速/推送/已安装检测）、攻略路线与悬浮攻略窗、我的、用户中心、我的资源、上传、口令兑换、登录注册、权限、设置全家桶（外观/内容/通用/网盘解析/代理/关于/致谢）、下载管理、应用内浏览器、网盘账号登录与解析结果、更新/免责声明/崩溃/启动页/剪贴板分享。
+
+Miuix / OS4 使用点：预测性返回、组件展开转场（卡片→详情）、玻璃顶栏、玻璃悬浮底栏、可变字重 Symbol 图标、Miuix 弹窗/抽屉动效。
+
 ## 技术栈
 
 - Kotlin 2.5.0 / AGP 9.5.3 / Gradle 9.6.1 / JDK 21
