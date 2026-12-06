@@ -62,6 +62,13 @@ import top.youzix.gal.ui.navigation.GalTabs
 import top.youzix.gal.ui.navigation.GalTopLevelRoutes
 import top.youzix.gal.ui.screens.GalPlaceholderScreen
 import top.youzix.gal.ui.screens.detail.DetailScreen
+import top.youzix.gal.ui.screens.profile.AuthScreen
+import top.youzix.gal.ui.screens.profile.MyFilesScreen
+import top.youzix.gal.ui.screens.profile.ProfileScreen
+import top.youzix.gal.ui.screens.profile.RedeemScreen
+import top.youzix.gal.ui.screens.profile.ShareClipboardHost
+import top.youzix.gal.ui.screens.profile.UploadScreen
+import top.youzix.gal.ui.screens.profile.UserCenterScreen
 import top.youzix.gal.ui.screens.routes.RoutesScreen
 import top.youzix.gal.ui.screens.home.HomeScreen
 import top.youzix.gal.ui.screens.works.TagWorksScreen
@@ -149,6 +156,7 @@ fun GalApp(app: GalNookApp) {
         )
         Box(Modifier.fillMaxSize()) {
             GalRoot(vm, settings)
+            ShareClipboardHost(vm)
             AnimatedVisibility(
                 visible = splashVisible,
                 enter = fadeIn(tween(200)),
@@ -295,10 +303,12 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
                 )
             }
             entry<GalRoute.Profile>(transition = NavTransitions.None) {
-                GalPlaceholderScreen(
-                    title = "我的",
-                    subtitle = "Miuix 重写中",
-                    onBack = null,
+                ProfileScreen(
+                    vm = vm,
+                    onOpenWork = { id -> push(GalRoute.Detail(id)) },
+                    onOpenSettings = { push(GalRoute.Settings) },
+                    onOpenAuth = { push(GalRoute.Auth) },
+                    onOpenUserCenter = { push(GalRoute.UserCenter) },
                 )
             }
 
@@ -368,19 +378,29 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
 
             // ---- Account / cloud ----
             entry<GalRoute.UserCenter> {
-                GalPlaceholderScreen(title = "用户中心", onBack = { pop() })
+                UserCenterScreen(
+                    vm = vm,
+                    onBack = { pop() },
+                    onSignedOut = {
+                        vm.refreshProfile()
+                        pop()
+                    },
+                    onOpenFiles = { push(GalRoute.UserCenterFiles) },
+                    onOpenUpload = { push(GalRoute.UserCenterUpload) },
+                    onOpenDownload = { push(GalRoute.UserCenterDownload) },
+                )
             }
             entry<GalRoute.UserCenterFiles> {
-                GalPlaceholderScreen(title = "我的文件", onBack = { pop() })
+                MyFilesScreen(vm = vm, onBack = { pop() })
             }
             entry<GalRoute.UserCenterUpload> {
-                GalPlaceholderScreen(title = "上传", onBack = { pop() })
+                UploadScreen(vm = vm, onBack = { pop() })
             }
             entry<GalRoute.UserCenterDownload> {
-                GalPlaceholderScreen(title = "下载", onBack = { pop() })
+                RedeemScreen(vm = vm, onBack = { pop() })
             }
             entry<GalRoute.Auth> {
-                GalPlaceholderScreen(title = "登录", onBack = { pop() })
+                AuthScreen(onBack = { pop() })
             }
             entry<GalRoute.PanAccounts> {
                 GalPlaceholderScreen(title = "网盘账号", onBack = { pop() })
