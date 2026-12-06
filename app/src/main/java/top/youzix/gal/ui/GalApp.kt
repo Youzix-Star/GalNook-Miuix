@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -170,16 +171,24 @@ fun GalApp(app: GalNookApp) {
             hideStatusBar = settings.hideStatusBar,
             dark = LocalGalDarkTheme.current,
         )
-        Box(Modifier.fillMaxSize()) {
-            GalRoot(vm, settings)
-            ShareClipboardHost(vm)
-            AnimatedVisibility(
-                visible = splashVisible,
-                enter = fadeIn(tween(200)),
-                exit = fadeOut(tween(420)),
-            ) {
-                GalSplashScreen()
+        // Root Scaffold: provides the global Miuix popup/dialog host so overlays opened from any
+        // screen (and from the app shell itself) are rendered above the whole navigation host.
+        Scaffold(
+            containerColor = Color.Transparent,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        ) { _ ->
+            Box(Modifier.fillMaxSize()) {
+                GalRoot(vm, settings)
+                ShareClipboardHost(vm)
+                AnimatedVisibility(
+                    visible = splashVisible,
+                    enter = fadeIn(tween(200)),
+                    exit = fadeOut(tween(420)),
+                ) {
+                    GalSplashScreen()
+                }
             }
+
         }
 
         // ---- Global dialogs (they live above navigation, like the original app) ----
@@ -302,7 +311,7 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
     ) { padding ->
         GalNavHost(
             backStack = backStack,
-            predictiveBackEnabled = settings.predictiveBack,
+            predictiveBackEnabled = settings.predictiveBack && browserUrl == null && panUrl == null,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(bottom = padding.calculateBottomPadding()),
@@ -478,11 +487,9 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
             onBack = { browserUrl = null },
             onDownload = { url, name, referer, cookie ->
                 val ok = vm.enqueueDownload(name, url, referer, cookie)
-                Toast.makeText(
-                    contextOfActivity,
-                    if (ok) "已加入下载：$name" else "加入下载管理失败，稍后再试",
-                    Toast.LENGTH_SHORT,
-                ).show()
+                if (!ok) {
+                    Toast.makeText(contextOfActivity, "加入下载管理失败，稍后再试", Toast.LENGTH_SHORT).show()
+                }
             },
             onResolvePan = { url ->
                 browserUrl = null

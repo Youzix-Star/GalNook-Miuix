@@ -235,7 +235,12 @@ fun BrowserScreen(
                 wv.loadUrl(url)
             }
         }
-        panPrompt = if (latestPanEnabled) {
+    }
+
+    // 进入时先判一次：从资源列表直接点网盘分享链接时，页面还没开始导航，
+    // shouldOverrideUrlLoading 不会触发。
+    LaunchedEffect(url, panEnabled) {
+        panPrompt = if (panEnabled) {
             PanResolver.match(url)?.let { site -> PanPrompt(site, url) }
         } else {
             null
@@ -248,9 +253,11 @@ fun BrowserScreen(
     }
     BackHandler(onBack = handleBack)
 
-    DisposableEffect(webView) {
-        val view = webView
+    DisposableEffect(Unit) {
         onDispose {
+            // 这里读当前值而不是把它当 key：WebView 是 AndroidView factory 里才创建的，
+            // 用 key 的话首次组合时拿到的还是 null。
+            val view = webView
             // JS 弹窗还挂着时先取消，否则页面脚本会一直卡在 alert/confirm 上。
             runCatching { jsPrompt?.result?.cancel() }
             popupWebViews.forEach { popup -> runCatching { popup.destroy() } }
@@ -435,7 +442,7 @@ fun BrowserScreen(
                                         view.evaluateJavascript(TRANSFORM_FALLBACK_JS, null)
                                         view.evaluateJavascript(BLANK_CHECK_JS) { value ->
                                             val length = value?.trim()?.trim('"')?.toIntOrNull() ?: -1
-                                            blankPage = length in 0..4 && loadError == null
+                                            blankPage = (length in 0..4) && loadError == null
                                         }
                                     }
                                 }
