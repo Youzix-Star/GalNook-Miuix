@@ -677,7 +677,7 @@ fun RedeemScreen(vm: GalViewModel, onBack: () -> Unit) {
                                     if (ok) "已加入下载管理" else "加入下载管理失败，稍后再试",
                                     Toast.LENGTH_SHORT,
                                 ).show()
-                                field.setText("")
+                                field.edit { replace(0, field.text.length, "") }
                             }
                             .onFailure { errorText = it.message ?: "兑换失败" }
                         redeeming = false
