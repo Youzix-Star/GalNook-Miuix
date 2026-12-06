@@ -1,0 +1,12 @@
+name: probe-alias
+on:
+  push:
+    branches: [ main ]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        env:
+          KEY_ALIAS: ${{ secrets.GALNOOK_KEY_ALIAS }}
+        run: echo "probe done"

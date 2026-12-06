@@ -1,0 +1,12 @@
+name: probe-keypass
+on:
+  push:
+    branches: [ main ]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        env:
+          KEY_PASSWORD: ${{ secrets.GALNOOK_KEY_PASSWORD }}
+        run: echo "probe done"
