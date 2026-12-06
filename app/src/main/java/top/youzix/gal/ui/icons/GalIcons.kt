@@ -114,5 +114,6 @@ object GalIcons {
         val search: ImageVector by lazy { GalIcons.search.toImageVector() }
         val routes: ImageVector by lazy { GalIcons.routes.toImageVector() }
         val profile: ImageVector by lazy { GalIcons.profile.toImageVector() }
+        val settings: ImageVector by lazy { GalIcons.settings.toImageVector() }
     }
 }

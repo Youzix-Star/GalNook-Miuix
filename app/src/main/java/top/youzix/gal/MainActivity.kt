@@ -9,7 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.app.ActivityCompat
 import top.youzix.gal.data.PushServer
-import top.youzix.gal.ui.GalApp
+import top.youzix.gal.ui.GalNookRoot
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         PushServer.init(applicationContext)
         setContent {
-            GalApp(application as GalNookApp)
+            GalNookRoot(application as GalNookApp)
         }
         requestLegacyStoragePermissionIfNeeded()
     }
