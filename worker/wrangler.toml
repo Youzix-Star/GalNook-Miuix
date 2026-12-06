@@ -1,0 +1,12 @@
+name = "galnook"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# 首次部署前执行：wrangler d1 create galnook，然后把返回的 database_id 填进来。
+[[d1_databases]]
+binding = "DB"
+database_name = "galnook"
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+
+[vars]
+# API_KEY 建议用 `wrangler secret put API_KEY` 设置，不要写进仓库。

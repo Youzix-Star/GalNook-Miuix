@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 打开的书：左页 + 右页 + 书脊，纯 path，不用 emoji -->
+    <path
+        android:fillColor="#F9FFEB"
+        android:pathData="M30,36 L52,32 L52,74 L30,78 Z" />
+    <path
+        android:fillColor="#E0FEBB"
+        android:pathData="M56,32 L78,36 L78,78 L56,74 Z" />
+    <path
+        android:fillColor="#334E19"
+        android:pathData="M52,32 L56,32 L56,74 L52,74 Z" />
+    <path
+        android:fillColor="#F9FFEB"
+        android:pathData="M34,44 L48,41.6 L48,45 L34,47.4 Z" />
+    <path
+        android:fillColor="#F9FFEB"
+        android:pathData="M34,52 L48,49.6 L48,53 L34,55.4 Z" />
+    <path
+        android:fillColor="#334E19"
+        android:pathData="M60,44 L74,46.4 L74,49.8 L60,47.4 Z" />
+    <path
+        android:fillColor="#334E19"
+        android:pathData="M60,52 L74,54.4 L74,57.8 L60,55.4 Z" />
+</vector>
