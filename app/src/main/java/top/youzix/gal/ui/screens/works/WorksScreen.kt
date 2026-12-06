@@ -53,6 +53,8 @@ import top.youzix.gal.ui.components.GalIcon
 import top.youzix.gal.ui.components.GalLoadingBox
 import top.youzix.gal.ui.components.GalWorkGridCard
 import top.youzix.gal.ui.icons.GalIcons
+import top.youzix.gal.ui.navigation.GalRoute
+import top.yukonga.miuix.kmp.nav.transition.navTransitionSource
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -308,7 +310,15 @@ fun WorksScreen(
                             state = gridState,
                         ) {
                             items(state.items, key = { it.id }) { work ->
-                                GalWorkGridCard(work = work, onClick = { onOpenWork(work.id) })
+                                GalWorkGridCard(
+                                    work = work,
+                                    onClick = { onOpenWork(work.id) },
+                                    modifier = Modifier.navTransitionSource(
+                                        route = GalRoute.Detail(work.id),
+                                        cornerRadius = 12.dp,
+                                        containerColor = MiuixTheme.colorScheme.surface,
+                                    ),
+                                )
                             }
                             item {
                                 Box(

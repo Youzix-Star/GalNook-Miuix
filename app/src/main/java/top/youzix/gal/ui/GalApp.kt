@@ -61,6 +61,7 @@ import top.youzix.gal.ui.navigation.GalRoute
 import top.youzix.gal.ui.navigation.GalTabs
 import top.youzix.gal.ui.navigation.GalTopLevelRoutes
 import top.youzix.gal.ui.screens.GalPlaceholderScreen
+import top.youzix.gal.ui.screens.detail.DetailScreen
 import top.youzix.gal.ui.screens.home.HomeScreen
 import top.youzix.gal.ui.screens.works.TagWorksScreen
 import top.youzix.gal.ui.screens.works.WorksScreen
@@ -236,6 +237,8 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
         if (backStack.size > 1) backStack.removeLastOrNull()
     }
 
+    val contextOfActivity = LocalContext.current
+
     fun selectTab(route: GalRoute) {
         while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
         if (backStack.isEmpty()) backStack.add(route) else if (backStack[0] != route) backStack[0] = route
@@ -297,11 +300,17 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
             }
 
             // ---- Browse / detail ----
-            entry<GalRoute.Detail>(transition = NavTransitions.expansion()) { route ->
-                GalPlaceholderScreen(
-                    title = "作品详情",
-                    subtitle = route.workId,
+            entry<GalRoute.Detail>(
+                transition = NavTransitions.expansion(containerColor = MiuixTheme.colorScheme.surface),
+            ) { route ->
+                DetailScreen(
+                    vm = vm,
+                    workId = route.workId,
                     onBack = { pop() },
+                    onOpenRoutes = { id -> push(GalRoute.WorkRoutes(id)) },
+                    onOpenTag = { id, name -> push(GalRoute.TagWorks(id, name)) },
+                    onOpenBrowser = { url -> openExternalUrl(contextOfActivity, url) },
+                    onOpenWork = { id -> push(GalRoute.Detail(id)) },
                 )
             }
             entry<GalRoute.TagWorks> { route ->
@@ -553,6 +562,19 @@ private fun SystemBarsEffect(hideStatusBar: Boolean, dark: Boolean) {
             controller.show(WindowInsetsCompat.Type.statusBars())
         }
         onDispose {}
+    }
+}
+
+private fun openExternalUrl(context: Context, url: String) {
+    runCatching {
+        context.startActivity(
+            android.content.Intent(
+                android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse(url),
+            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }.onFailure {
+        android.widget.Toast.makeText(context, "没有可用的浏览器", android.widget.Toast.LENGTH_SHORT).show()
     }
 }
 

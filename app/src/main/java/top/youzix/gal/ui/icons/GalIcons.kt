@@ -11,6 +11,8 @@ import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Download
 import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.icon.symbol.Error1
+import top.yukonga.miuix.kmp.icon.symbol.ExpandLess
+import top.yukonga.miuix.kmp.icon.symbol.ExpandMore1
 import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
 import top.yukonga.miuix.kmp.icon.symbol.File
@@ -83,6 +85,8 @@ object GalIcons {
     val star: VariableSymbol = MiuixIcons.Symbol.Starred
     val install: VariableSymbol = MiuixIcons.Symbol.Install
     val update: VariableSymbol = MiuixIcons.Symbol.Update
+    val expandLess: VariableSymbol = MiuixIcons.Symbol.ExpandLess
+    val expandMore: VariableSymbol = MiuixIcons.Symbol.ExpandMore1
     val list: VariableSymbol = MiuixIcons.Symbol.ListView
     val backAlt: VariableSymbol = MiuixIcons.Symbol.Back
 

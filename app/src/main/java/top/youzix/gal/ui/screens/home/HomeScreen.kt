@@ -45,6 +45,8 @@ import top.youzix.gal.ui.components.GalSectionHeader
 import top.youzix.gal.ui.components.GalSourceHint
 import top.youzix.gal.ui.components.GalWorkWideCard
 import top.youzix.gal.ui.icons.GalIcons
+import top.youzix.gal.ui.navigation.GalRoute
+import top.yukonga.miuix.kmp.nav.transition.navTransitionSource
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.IconButton
@@ -153,7 +155,15 @@ private fun WorkShelf(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(works, key = { it.id }) { work ->
-            GalWorkWideCard(work = work, onClick = { onOpenWork(work.id) })
+            GalWorkWideCard(
+                work = work,
+                onClick = { onOpenWork(work.id) },
+                modifier = Modifier.navTransitionSource(
+                    route = GalRoute.Detail(work.id),
+                    cornerRadius = 16.dp,
+                    containerColor = MiuixTheme.colorScheme.surfaceContainer,
+                ),
+            )
         }
     }
 }
@@ -175,6 +185,11 @@ private fun RecommendationPager(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navTransitionSource(
+                        route = GalRoute.Detail(work.id),
+                        cornerRadius = 20.dp,
+                        containerColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+                    )
                     .clickable { onOpenWork(work.id) },
                 cornerRadius = 20.dp,
                 insideMargin = PaddingValues(12.dp),

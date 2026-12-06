@@ -24,6 +24,8 @@ import top.youzix.gal.ui.GalViewModel
 import top.youzix.gal.ui.components.GalLoadingBox
 import top.youzix.gal.ui.components.GalPageScaffold
 import top.youzix.gal.ui.components.GalWorkGridCard
+import top.youzix.gal.ui.navigation.GalRoute
+import top.yukonga.miuix.kmp.nav.transition.navTransitionSource
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -92,6 +94,11 @@ fun TagWorksScreen(
                                     GalWorkGridCard(
                                         work = work,
                                         onClick = { onOpenWork(work.id) },
+                                        modifier = Modifier.navTransitionSource(
+                                            route = GalRoute.Detail(work.id),
+                                            cornerRadius = 12.dp,
+                                            containerColor = MiuixTheme.colorScheme.surface,
+                                        ),
                                     )
                                 }
                             }
