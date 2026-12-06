@@ -169,7 +169,7 @@ fun RoutesScreen(
                 )
                 state.routes.isEmpty() -> EmptyRouteState(
                     vm = vm,
-                    localWork = localWork,
+                    localWork = localWork!!,
                     r18Only = state.walkthroughR18Only,
                     walkthroughError = state.walkthroughError,
                 )
@@ -505,7 +505,7 @@ private fun AddNodeDialog(
                 state = labelState,
                 label = "节点名称（如 结局 A）",
                 useLabelAsPlaceholder = true,
-                singleLine = true,
+                lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -518,7 +518,7 @@ private fun AddNodeDialog(
                 state = conditionState,
                 label = "达成条件",
                 useLabelAsPlaceholder = true,
-                singleLine = true,
+                lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
             )
             Spacer(Modifier.height(8.dp))
             TextField(

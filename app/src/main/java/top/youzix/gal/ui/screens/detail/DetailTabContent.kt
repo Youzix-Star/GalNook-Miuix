@@ -42,6 +42,7 @@ import top.youzix.gal.core.Character
 import top.youzix.gal.core.Relation
 import top.youzix.gal.core.WalkthroughSummary
 import top.youzix.gal.core.WorkDetail
+import top.youzix.gal.data.GallerySaver
 import top.youzix.gal.data.NextMoeClient
 import top.youzix.gal.ui.DetailState
 import top.youzix.gal.ui.GalViewModel
@@ -49,6 +50,7 @@ import top.youzix.gal.ui.components.GalCoverImage
 import top.youzix.gal.ui.components.GalChip
 import top.youzix.gal.ui.components.GalEmptyState
 import top.youzix.gal.ui.components.GalIcon
+import top.youzix.gal.ui.components.GalLoadingBox
 import top.youzix.gal.ui.icons.GalIcons
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.Card
@@ -57,6 +59,7 @@ import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable

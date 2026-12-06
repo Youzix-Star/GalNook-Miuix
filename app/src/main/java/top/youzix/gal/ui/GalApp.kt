@@ -227,6 +227,7 @@ fun GalApp(app: GalNookApp) {
 private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
     val backStack = rememberNavBackStack<GalRoute>(GalRoute.Home)
     val current = backStack.lastOrNull() as? GalRoute
+    val expansionContainerColor = MiuixTheme.colorScheme.surface
     val showTabs = current != null && GalTopLevelRoutes.any { it == current }
     val selectedTabIndex = GalTopLevelRoutes.indexOfFirst { it == current }.coerceAtLeast(0)
 
@@ -303,7 +304,7 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
 
             // ---- Browse / detail ----
             entry<GalRoute.Detail>(
-                transition = NavTransitions.expansion(containerColor = MiuixTheme.colorScheme.surface),
+                transition = NavTransitions.expansion(containerColor = expansionContainerColor),
             ) { route ->
                 DetailScreen(
                     vm = vm,
