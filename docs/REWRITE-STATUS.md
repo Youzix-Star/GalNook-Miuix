@@ -20,23 +20,24 @@
   - 首页 `ui/screens/home/HomeScreen.kt`（编辑推荐 pager + 最近/本周/高分三排）
   - 作品页 `ui/screens/works/WorksScreen.kt`（搜索/模式 chip/排序/3 列网格/分页/筛选面板/R18 提示）
   - 标签作品页 `ui/screens/works/TagWorksScreen.kt`
+  - 作品详情 `ui/screens/detail/*`（模糊背景 + 封面信息 + 5 tab：概览/画廊/角色/关联/攻略；下载弹窗/测速/资源站折叠、已安装检测、推送、walkthrough 预览导入、角色详情/表情包、全屏图片查看）
+  - 攻略页 `ui/screens/routes/RoutesScreen.kt`（全部路线/作品路线、节点卡、新增节点/删除路线、悬浮查看权限）
+  - 悬浮攻略窗 `service/RouteOverlayService.kt`（Compose+Miuix 重写：拖动/长按缩放/常驻通知）
+  - 卡片→详情使用 `miuix-nav` Component expansion（`navTransitionSource` + `NavTransitions.expansion`）
 - 全局：Splash、免责声明、崩溃弹窗、更新弹窗、状态栏沉浸（`ui/GalApp.kt`）
 
 ## 待重写（当前为 `GalPlaceholderScreen` 占位）
 
-1. 作品详情 `DetailScreen`（5 个 tab：概览/画廊/角色/关联/攻略；下载弹窗、资源/测速、安装检测；卡片→详情的 Component expansion 动画）
-2. 攻略页 `RoutesScreen`（线路/角色/节点、walkthrough 导入预览、悬浮窗入口）+ `RouteOverlayService` 用 Compose/Miuix 重写
-3. 我的 `ProfileScreen` + 用户中心/我的文件/上传/兑换 `UserCenterScreen` + `AuthScreen`
-4. 设置套件 `SettingsScreen`（外观/内容/通用/权限/网盘解析/网盘账号/代理/关于/致谢）
-5. 下载管理 `DownloadsScreen`
-6. 应用内浏览器 `BrowserScreen` + 网盘解析 `PanResolveScreen` + 网盘账号登录
-7. 全局覆盖层：第三方站点提示、应用内浏览器、网盘解析、剪贴板分享（ShareClipboardHost）
-8. OS4 玻璃化 polish 阶段：
+1. 我的 `ProfileScreen` + 用户中心/我的文件/上传/兑换 `UserCenterScreen` + `AuthScreen`
+2. 设置套件 `SettingsScreen`（外观/内容/通用/权限/网盘解析/网盘账号/代理/关于/致谢）
+3. 下载管理 `DownloadsScreen`
+4. 应用内浏览器 `BrowserScreen` + 网盘解析 `PanResolveScreen` + 网盘账号登录
+5. 全局覆盖层：第三方站点提示、应用内浏览器、网盘解析、剪贴板分享（ShareClipboardHost）
+6. OS4 玻璃化 polish 阶段：
    - 顶栏/底栏 → `GlassTopAppBar` / `GlassNavigationBar`（backdrop 采样）
    - 详情/弹层用 `GlassCard`、`GlassBottomSheet`、`GlassDialog`、`GlassPopup`
-   - 页面转场：`NavTransitions.Expansion` + `Modifier.navTransitionSource(route, ...)`
-   - 列表卡片点击波纹/按压反馈统一 Miuix 风格
-9. 收尾：README 截图/功能说明、应用图标适配、Release 发布说明
+   - 列表卡片按压反馈统一 Miuix 风格
+7. 收尾：README 截图/功能说明、应用图标适配、Release 发布说明
 
 ## 约定
 
