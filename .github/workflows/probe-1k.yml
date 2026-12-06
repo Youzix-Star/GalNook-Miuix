@@ -1,0 +1,12 @@
+name: probe-1k
+on:
+  push:
+    branches: [ main ]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        env:
+          BIG: ${{ secrets.DUMMY_1K }}
+        run: echo "big probe done"
