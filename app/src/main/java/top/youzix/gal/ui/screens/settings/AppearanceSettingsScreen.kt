@@ -77,6 +77,7 @@ fun AppearanceSettingsScreen(vm: GalViewModel, onBack: () -> Unit) {
                 cornerRadius = 16.dp,
                 insideMargin = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                 colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                showIndication = true,
                 onClick = { showPaletteDialog = true },
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

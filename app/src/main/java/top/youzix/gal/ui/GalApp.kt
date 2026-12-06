@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -61,7 +62,22 @@ import top.youzix.gal.ui.navigation.GalRoute
 import top.youzix.gal.ui.navigation.GalTabs
 import top.youzix.gal.ui.navigation.GalTopLevelRoutes
 import top.youzix.gal.ui.screens.GalPlaceholderScreen
+import top.youzix.gal.data.PanResolver
+import top.youzix.gal.ui.screens.browser.BrowserScreen
 import top.youzix.gal.ui.screens.detail.DetailScreen
+import top.youzix.gal.ui.screens.downloads.DownloadsScreen
+import top.youzix.gal.ui.screens.pan.PanAccountsScreen
+import top.youzix.gal.ui.screens.pan.PanLoginScreen
+import top.youzix.gal.ui.screens.pan.PanResolveScreen
+import top.youzix.gal.ui.screens.settings.AboutSettingsScreen
+import top.youzix.gal.ui.screens.settings.AppearanceSettingsScreen
+import top.youzix.gal.ui.screens.settings.ContentSettingsScreen
+import top.youzix.gal.ui.screens.settings.GeneralSettingsScreen
+import top.youzix.gal.ui.screens.settings.PanParseSettingsScreen
+import top.youzix.gal.ui.screens.settings.PermissionsScreen
+import top.youzix.gal.ui.screens.settings.ProxySettingsScreen
+import top.youzix.gal.ui.screens.settings.SettingsHomeScreen
+import top.youzix.gal.ui.screens.settings.ThanksSettingsScreen
 import top.youzix.gal.ui.screens.profile.AuthScreen
 import top.youzix.gal.ui.screens.profile.MyFilesScreen
 import top.youzix.gal.ui.screens.profile.ProfileScreen
@@ -248,12 +264,25 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
     }
 
     val contextOfActivity = LocalContext.current
+    var browserUrl by remember { mutableStateOf<String?>(null) }
+    var panUrl by remember { mutableStateOf<String?>(null) }
+    var pendingThirdPartyUrl by remember { mutableStateOf<String?>(null) }
+
+    fun handleOpenLink(url: String) {
+        val panLink = settings.panParse && PanResolver.match(url) != null
+        if (settings.openInApp || panLink) {
+            browserUrl = url
+        } else {
+            pendingThirdPartyUrl = url
+        }
+    }
 
     fun selectTab(route: GalRoute) {
         while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
         if (backStack.isEmpty()) backStack.add(route) else if (backStack[0] != route) backStack[0] = route
     }
 
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
@@ -322,7 +351,7 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
                     onBack = { pop() },
                     onOpenRoutes = { id -> push(GalRoute.WorkRoutes(id)) },
                     onOpenTag = { id, name -> push(GalRoute.TagWorks(id, name)) },
-                    onOpenBrowser = { url -> openExternalUrl(contextOfActivity, url) },
+                    onOpenBrowser = { url -> handleOpenLink(url) },
                     onOpenWork = { id -> push(GalRoute.Detail(id)) },
                 )
             }
@@ -344,36 +373,51 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
                 )
             }
             entry<GalRoute.Downloads> {
-                GalPlaceholderScreen(title = "下载管理", onBack = { pop() })
+                DownloadsScreen(vm = vm, onBack = { pop() })
             }
 
             // ---- Settings ----
             entry<GalRoute.Settings> {
-                GalPlaceholderScreen(title = "设置", onBack = { pop() })
+                SettingsHomeScreen(
+                    vm = vm,
+                    onBack = { pop() },
+                    onOpenAppearance = { push(GalRoute.SettingsAppearance) },
+                    onOpenContent = { push(GalRoute.SettingsContent) },
+                    onOpenGeneral = { push(GalRoute.SettingsGeneral) },
+                    onOpenPermissions = { push(GalRoute.SettingsPermissions) },
+                    onOpenPan = { push(GalRoute.SettingsPan) },
+                    onOpenProxy = { push(GalRoute.SettingsProxy) },
+                    onOpenAbout = { push(GalRoute.SettingsAbout) },
+                    onOpenThanks = { push(GalRoute.SettingsThanks) },
+                )
             }
             entry<GalRoute.SettingsAppearance> {
-                GalPlaceholderScreen(title = "外观", onBack = { pop() })
+                AppearanceSettingsScreen(vm = vm, onBack = { pop() })
             }
             entry<GalRoute.SettingsContent> {
-                GalPlaceholderScreen(title = "内容", onBack = { pop() })
+                ContentSettingsScreen(vm = vm, onBack = { pop() })
             }
             entry<GalRoute.SettingsGeneral> {
-                GalPlaceholderScreen(title = "通用", onBack = { pop() })
+                GeneralSettingsScreen(vm = vm, onBack = { pop() })
             }
             entry<GalRoute.SettingsPan> {
-                GalPlaceholderScreen(title = "网盘解析", onBack = { pop() })
+                PanParseSettingsScreen(
+                    vm = vm,
+                    onBack = { pop() },
+                    onManageAccounts = { push(GalRoute.PanAccounts) },
+                )
             }
             entry<GalRoute.SettingsPermissions> {
-                GalPlaceholderScreen(title = "权限", onBack = { pop() })
+                PermissionsScreen(vm = vm, onBack = { pop() })
             }
             entry<GalRoute.SettingsProxy> {
-                GalPlaceholderScreen(title = "代理", onBack = { pop() })
+                ProxySettingsScreen(vm = vm, onBack = { pop() })
             }
             entry<GalRoute.SettingsAbout> {
-                GalPlaceholderScreen(title = "关于", onBack = { pop() })
+                AboutSettingsScreen(vm = vm, onBack = { pop() })
             }
             entry<GalRoute.SettingsThanks> {
-                GalPlaceholderScreen(title = "致谢", onBack = { pop() })
+                ThanksSettingsScreen(onBack = { pop() })
             }
 
             // ---- Account / cloud ----
@@ -403,13 +447,78 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
                 AuthScreen(onBack = { pop() })
             }
             entry<GalRoute.PanAccounts> {
-                GalPlaceholderScreen(title = "网盘账号", onBack = { pop() })
+                PanAccountsScreen(
+                    vm = vm,
+                    onBack = { pop() },
+                    onLogin = { siteId -> push(GalRoute.PanLogin(siteId)) },
+                )
             }
             entry<GalRoute.PanLogin> { route ->
-                GalPlaceholderScreen(title = "网盘登录", subtitle = route.siteId, onBack = { pop() })
+                PanLoginScreen(
+                    siteId = route.siteId,
+                    onBack = { pop() },
+                    onSaved = { pop() },
+                )
             }
-            entry<GalRoute.PanResolve> {
-                GalPlaceholderScreen(title = "网盘解析", onBack = { pop() })
+            entry<GalRoute.PanResolve> { route ->
+                PanResolveScreen(
+                    vm = vm,
+                    url = route.url,
+                    onClose = { pop() },
+                    onManageAccounts = { push(GalRoute.PanAccounts) },
+                )
+            }
+        }
+    }
+
+    val currentBrowserUrl = browserUrl
+    if (currentBrowserUrl != null) {
+        BrowserScreen(
+            url = currentBrowserUrl,
+            onBack = { browserUrl = null },
+            onDownload = { url, name, referer, cookie ->
+                val ok = vm.enqueueDownload(name, url, referer, cookie)
+                Toast.makeText(
+                    contextOfActivity,
+                    if (ok) "已加入下载：$name" else "加入下载管理失败，稍后再试",
+                    Toast.LENGTH_SHORT,
+                ).show()
+            },
+            onResolvePan = { url ->
+                browserUrl = null
+                panUrl = url
+            },
+            panEnabled = settings.panParse,
+        )
+    }
+    val currentPanUrl = panUrl
+    if (currentPanUrl != null) {
+        PanResolveScreen(
+            vm = vm,
+            url = currentPanUrl,
+            onClose = { panUrl = null },
+            onManageAccounts = {
+                panUrl = null
+                push(GalRoute.PanAccounts)
+            },
+        )
+    }
+    }
+
+    val thirdPartyUrl = pendingThirdPartyUrl
+    if (thirdPartyUrl != null) {
+        OverlayDialog(
+            show = true,
+            title = "第三方资源站",
+            summary = "即将进入第三方资源站，请自行寻找下载区域；应用只做索引，不托管、不传播任何文件。",
+            onDismissRequest = { pendingThirdPartyUrl = null },
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TextButton(text = "取消", onClick = { pendingThirdPartyUrl = null })
+                Button(onClick = {
+                    pendingThirdPartyUrl = null
+                    browserUrl = thirdPartyUrl
+                }) { Text("继续访问") }
             }
         }
     }

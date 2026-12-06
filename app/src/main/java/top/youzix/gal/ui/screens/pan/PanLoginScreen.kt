@@ -69,6 +69,8 @@ fun PanLoginScreen(
                     webView.stopLoading()
                     webView.loadUrl("about:blank")
                     webView.clearHistory()
+                    // 先摘掉父容器再 destroy，避免销毁仍挂在界面上的 WebView。
+                    (webView.parent as? android.view.ViewGroup)?.removeView(webView)
                     webView.removeAllViews()
                     webView.destroy()
                 }
