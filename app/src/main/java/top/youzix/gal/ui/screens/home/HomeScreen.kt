@@ -35,6 +35,7 @@ import top.youzix.gal.core.WorkSummary
 import top.youzix.gal.core.primaryRating
 import top.youzix.gal.ui.GalViewModel
 import top.youzix.gal.ui.components.GalBrandMark
+import top.youzix.gal.ui.components.GalGlassTopAppBar
 import top.youzix.gal.ui.components.GalCoverImage
 import top.youzix.gal.ui.components.GalEmptyState
 import top.youzix.gal.ui.components.GalErrorDialog
@@ -71,7 +72,7 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            GalGlassTopAppBar(
                 title = "GalNook",
                 subtitle = "Galgame 作品库",
                 navigationIcon = { GalBrandMark() },

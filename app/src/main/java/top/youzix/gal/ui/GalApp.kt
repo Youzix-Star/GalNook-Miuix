@@ -55,7 +55,10 @@ import top.youzix.gal.R
 import top.youzix.gal.data.DownloadCenter
 import top.youzix.gal.data.InstalledApps
 import top.youzix.gal.data.LocalCache
+import top.youzix.gal.ui.components.GalGlassBottomBar
+import top.youzix.gal.ui.components.GalGlassNavItem
 import top.youzix.gal.ui.components.GalIcon
+import top.youzix.gal.ui.components.galGlassAvailable
 import top.youzix.gal.ui.components.GalNoticeDialog
 import top.youzix.gal.ui.icons.GalIcons
 import top.youzix.gal.ui.navigation.GalNavHost
@@ -296,14 +299,36 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (showTabs) {
-                NavigationBar {
-                    GalTabs.forEachIndexed { index, tab ->
-                        NavigationBarItem(
-                            selected = index == selectedTabIndex,
-                            onClick = { selectTab(tab.route) },
-                            icon = GalIcons.imageVectorByKey(tab.icon),
-                            label = tab.label,
+                if (galGlassAvailable()) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                    ) {
+                        GalGlassBottomBar(
+                            items = GalTabs.map {
+                                GalGlassNavItem(
+                                    icon = GalIcons.imageVectorByKey(it.icon),
+                                    label = it.label,
+                                )
+                            },
+                            selectedIndex = selectedTabIndex,
+                            onSelect = { index ->
+                                GalTabs.getOrNull(index)?.let { selectTab(it.route) }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
                         )
+                    }
+                } else {
+                    NavigationBar {
+                        GalTabs.forEachIndexed { index, tab ->
+                            NavigationBarItem(
+                                selected = index == selectedTabIndex,
+                                onClick = { selectTab(tab.route) },
+                                icon = GalIcons.imageVectorByKey(tab.icon),
+                                label = tab.label,
+                            )
+                        }
                     }
                 }
             }

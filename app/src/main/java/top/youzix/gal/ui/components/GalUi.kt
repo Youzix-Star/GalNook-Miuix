@@ -121,7 +121,7 @@ fun GalPageScaffold(
     Scaffold(
         modifier = modifier,
         topBar = {
-            GalTopAppBar(
+            GalGlassTopAppBar(
                 title = title,
                 subtitle = subtitle,
                 onBack = onBack,
