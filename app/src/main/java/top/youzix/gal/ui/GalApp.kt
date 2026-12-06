@@ -62,6 +62,7 @@ import top.youzix.gal.ui.navigation.GalTabs
 import top.youzix.gal.ui.navigation.GalTopLevelRoutes
 import top.youzix.gal.ui.screens.GalPlaceholderScreen
 import top.youzix.gal.ui.screens.detail.DetailScreen
+import top.youzix.gal.ui.screens.routes.RoutesScreen
 import top.youzix.gal.ui.screens.home.HomeScreen
 import top.youzix.gal.ui.screens.works.TagWorksScreen
 import top.youzix.gal.ui.screens.works.WorksScreen
@@ -285,10 +286,11 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
                 )
             }
             entry<GalRoute.Routes>(transition = NavTransitions.None) {
-                GalPlaceholderScreen(
-                    title = "攻略",
-                    subtitle = "Miuix 重写中",
+                RoutesScreen(
+                    vm = vm,
+                    workId = null,
                     onBack = null,
+                    onOpenWork = {},
                 )
             }
             entry<GalRoute.Profile>(transition = NavTransitions.None) {
@@ -323,10 +325,11 @@ private fun GalRoot(vm: GalViewModel, settings: SettingsState) {
                 )
             }
             entry<GalRoute.WorkRoutes> { route ->
-                GalPlaceholderScreen(
-                    title = "攻略路线",
-                    subtitle = route.workId,
+                RoutesScreen(
+                    vm = vm,
+                    workId = route.workId,
                     onBack = { pop() },
+                    onOpenWork = {},
                 )
             }
             entry<GalRoute.Downloads> {

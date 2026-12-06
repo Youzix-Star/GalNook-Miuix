@@ -7,10 +7,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.PixelFormat
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -18,24 +14,62 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import top.youzix.gal.MainActivity
+import top.youzix.gal.ui.icons.GalIcons
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.theme.lightColorScheme
 
 /**
- * 真正的系统悬浮窗（TYPE_APPLICATION_OVERLAY）：
- * 放在 WindowManager 上，退出应用、切到游戏之后依然存在，需要用户授予「显示在其他应用上层」。
+ * Real system overlay for walkthroughs (TYPE_APPLICATION_OVERLAY).
  *
- * 手势：拖动移动；长按后拖动缩放（长按任意一角也行，落到边角时会按角落方向缩放）。
+ * The window content is a Miuix/Compose tree so the floating guide matches the rest of the
+ * OS4 UI: drag to move, long-press then drag to resize, tap the close button to stop.
  */
 class RouteOverlayService : Service() {
 
     private lateinit var windowManager: WindowManager
     private var root: View? = null
     private var params: WindowManager.LayoutParams? = null
-    private var bodyView: TextView? = null
-    private var titleView: TextView? = null
+    private var titleState = mutableStateOf("攻略")
+    private var bodyState = mutableStateOf("")
+    private var owners: OverlayOwners? = null
     private val handler = Handler(Looper.getMainLooper())
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -53,74 +87,41 @@ class RouteOverlayService : Service() {
         startForeground(NOTIFICATION_ID, buildNotification())
         val title = intent?.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "攻略" }
         val body = intent?.getStringExtra(EXTRA_BODY).orEmpty()
-        if (root == null) show(title, body) else {
-            titleView?.text = title
-            bodyView?.text = body
+        if (root == null) {
+            titleState.value = title
+            bodyState.value = body
+            show()
+        } else {
+            titleState.value = title
+            bodyState.value = body
         }
         return START_STICKY
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun show(title: String, body: String) {
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                cornerRadius = dp(18).toFloat()
-                setColor(Color.parseColor("#F2FFFFFF"))
-                setStroke(dp(1), Color.parseColor("#337C9A5B"))
+    private fun show() {
+        val owner = OverlayOwners().apply { onCreate() }
+        owners = owner
+        val composeView = ComposeView(this).apply {
+            setViewTreeLifecycleOwner(owner)
+            setViewTreeSavedStateRegistryOwner(owner)
+            setContent {
+                MiuixTheme(colors = lightColorScheme()) {
+                    OverlayCard(
+                        title = titleState.value,
+                        body = bodyState.value,
+                        onClose = { stopSelf() },
+                        onMove = { delta -> moveBy(delta) },
+                        onResize = { delta -> resizeBy(delta) },
+                    )
+                }
             }
-            setPadding(dp(14), dp(10), dp(14), dp(14))
-        }
-
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        titleView = TextView(this).apply {
-            text = title
-            textSize = 14f
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(Color.parseColor("#1B1C17"))
-            maxLines = 1
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        val close = TextView(this).apply {
-            text = "✕"
-            textSize = 16f
-            setTextColor(Color.parseColor("#5C6B49"))
-            setPadding(dp(10), dp(2), dp(4), dp(2))
-            setOnClickListener { stopSelf() }
-        }
-        header.addView(titleView)
-        header.addView(close)
-        container.addView(header)
-
-        bodyView = TextView(this).apply {
-            text = body
-            textSize = 13f
-            setTextColor(Color.parseColor("#3A3D33"))
-            setLineSpacing(dp(4).toFloat(), 1f)
-        }
-        val scroll = ScrollView(this).apply {
-            addView(bodyView)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            )
-        }
-        container.addView(scroll)
-
-        val type = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        } else {
-            @Suppress("DEPRECATION")
-            WindowManager.LayoutParams.TYPE_PHONE
         }
         val layoutParams = WindowManager.LayoutParams(
             dp(280),
             dp(360),
-            type,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
@@ -131,75 +132,42 @@ class RouteOverlayService : Service() {
             y = dp(240)
         }
         params = layoutParams
-        runCatching { windowManager.addView(container, layoutParams) }
+        root = composeView
+        runCatching { windowManager.addView(composeView, layoutParams) }
             .onFailure { stopSelf() }
-        attachGestures(container)
-        root = container
+        owner.onStart()
+        owner.onResume()
     }
 
-    /** 拖动移动 + 长按后拖动缩放（边角附近长按按角落方向缩放）。 */
-    private fun attachGestures(view: View) {
-        var startX = 0
-        var startY = 0
-        var startW = 0
-        var startH = 0
-        var startPX = 0
-        var startPY = 0
-        var mode = MODE_NONE
-        val longPress = Runnable { if (mode == MODE_NONE) mode = MODE_SCALE }
+    private fun moveBy(delta: Offset) {
+        val p = params ?: return
+        val view = root ?: return
+        p.x += delta.x.toInt()
+        p.y += delta.y.toInt()
+        runCatching { windowManager.updateViewLayout(view, p) }
+    }
 
-        view.setOnTouchListener { _, event ->
-            val p = params ?: return@setOnTouchListener false
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    startX = event.rawX.toInt()
-                    startY = event.rawY.toInt()
-                    startW = p.width
-                    startH = p.height
-                    startPX = p.x
-                    startPY = p.y
-                    mode = MODE_NONE
-                    handler.postDelayed(longPress, 320)
-                    true
-                }
+    private fun resizeBy(delta: Offset) {
+        val p = params ?: return
+        val view = root ?: return
+        p.width = (p.width + delta.x.toInt()).coerceIn(dp(180), dp(480))
+        p.height = (p.height + delta.y.toInt()).coerceIn(dp(140), dp(720))
+        runCatching { windowManager.updateViewLayout(view, p) }
+    }
 
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = event.rawX.toInt() - startX
-                    val dy = event.rawY.toInt() - startY
-                    if (mode == MODE_NONE && (kotlin.math.abs(dx) > dp(6) || kotlin.math.abs(dy) > dp(6))) {
-                        handler.removeCallbacks(longPress)
-                        mode = MODE_MOVE
-                    }
-                    when (mode) {
-                        MODE_MOVE -> {
-                            p.x = startPX + dx
-                            p.y = startPY + dy
-                            runCatching { windowManager.updateViewLayout(view, p) }
-                        }
-
-                        MODE_SCALE -> {
-                            p.width = (startW + dx).coerceIn(dp(180), dp(480))
-                            p.height = (startH + dy).coerceIn(dp(140), dp(720))
-                            runCatching { windowManager.updateViewLayout(view, p) }
-                        }
-                    }
-                    true
-                }
-
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    handler.removeCallbacks(longPress)
-                    mode = MODE_NONE
-                    true
-                }
-
-                else -> false
-            }
-        }
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        owners?.onDestroy()
+        owners = null
+        root?.let { view -> runCatching { windowManager.removeView(view) } }
+        root = null
+        params = null
+        super.onDestroy()
     }
 
     private fun buildNotification(): Notification {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, "悬浮攻略", NotificationManager.IMPORTANCE_LOW),
             )
@@ -208,35 +176,22 @@ class RouteOverlayService : Service() {
             this,
             0,
             Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val stop = PendingIntent.getService(
             this,
             1,
             Intent(this, RouteOverlayService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return Notification.Builder(this, CHANNEL_ID)
             .setContentTitle("悬浮攻略已开启")
             .setContentText("长按悬浮窗任意一角可缩放，拖动可移动")
             .setSmallIcon(android.R.drawable.ic_menu_agenda)
             .setContentIntent(open)
-            .addAction(
-                Notification.Action.Builder(
-                    android.R.drawable.ic_menu_close_clear_cancel,
-                    "关闭悬浮窗",
-                    stop,
-                ).build(),
-            )
+            .addAction(Notification.Action.Builder(null, "关闭悬浮窗", stop).build())
             .setOngoing(true)
             .build()
-    }
-
-    override fun onDestroy() {
-        handler.removeCallbacksAndMessages(null)
-        root?.let { runCatching { windowManager.removeView(it) } }
-        root = null
-        super.onDestroy()
     }
 
     companion object {
@@ -245,8 +200,89 @@ class RouteOverlayService : Service() {
         const val EXTRA_BODY = "body"
         private const val CHANNEL_ID = "galnook.overlay"
         private const val NOTIFICATION_ID = 4311
-        private const val MODE_NONE = 0
-        private const val MODE_MOVE = 1
-        private const val MODE_SCALE = 2
+    }
+}
+
+/** Minimal lifecycle/saved-state owners for hosting Compose inside a Service window. */
+private class OverlayOwners : LifecycleOwner, SavedStateRegistryOwner {
+    private val lifecycleRegistry = LifecycleRegistry(this)
+    private val savedStateController = SavedStateRegistryController.create(this)
+
+    override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val savedStateRegistry: SavedStateRegistry get() = savedStateController.savedStateRegistry
+
+    fun onCreate() {
+        savedStateController.performRestore(null)
+        lifecycleRegistry.currentState = Lifecycle.State.CREATED
+    }
+
+    fun onStart() {
+        lifecycleRegistry.currentState = Lifecycle.State.STARTED
+    }
+
+    fun onResume() {
+        lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+    }
+
+    fun onDestroy() {
+        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+    }
+}
+
+@Composable
+private fun OverlayCard(
+    title: String,
+    body: String,
+    onClose: () -> Unit,
+    onMove: (Offset) -> Unit,
+    onResize: (Offset) -> Unit,
+) {
+    val shape = RoundedCornerShape(18.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(shape)
+            .background(MiuixTheme.colorScheme.surface.copy(alpha = 0.94f))
+            .pointerInput(Unit) {
+                detectDragGestures { change, dragAmount ->
+                    change.consume()
+                    onMove(dragAmount)
+                }
+            }
+            .pointerInput(Unit) {
+                detectDragGesturesAfterLongPress { change, dragAmount ->
+                    change.consume()
+                    onResize(dragAmount)
+                }
+            },
+    ) {
+        Column(Modifier.fillMaxSize().padding(14.dp)) {
+            Row {
+                Text(
+                    text = title,
+                    style = MiuixTheme.textStyles.title4,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onClose) {
+                    top.yukonga.miuix.kmp.symbol.Symbol(
+                        symbol = GalIcons.close,
+                        contentDescription = "关闭悬浮窗",
+                        modifier = Modifier.width(20.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            val scroll = rememberScrollState()
+            Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+                Text(
+                    text = body,
+                    style = MiuixTheme.textStyles.body2,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                )
+            }
+        }
     }
 }

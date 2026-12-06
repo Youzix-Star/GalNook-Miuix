@@ -22,6 +22,7 @@ import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
 import top.yukonga.miuix.kmp.icon.symbol.Image
 import top.yukonga.miuix.kmp.icon.symbol.Info
 import top.yukonga.miuix.kmp.icon.symbol.Install
+import top.yukonga.miuix.kmp.icon.symbol.Layers
 import top.yukonga.miuix.kmp.icon.symbol.Link
 import top.yukonga.miuix.kmp.icon.symbol.ListView
 import top.yukonga.miuix.kmp.icon.symbol.More
@@ -71,6 +72,7 @@ object GalIcons {
     val error: VariableSymbol = MiuixIcons.Symbol.Error1
     val share: VariableSymbol = MiuixIcons.Symbol.Share
     val link: VariableSymbol = MiuixIcons.Symbol.Link
+    val layers: VariableSymbol = MiuixIcons.Symbol.Layers
     val folder: VariableSymbol = MiuixIcons.Symbol.Folder
     val file: VariableSymbol = MiuixIcons.Symbol.File
     val image: VariableSymbol = MiuixIcons.Symbol.Image
